@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Kitty 豪華版迷你池</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --case-color: #ffb7c5; /* 預設櫻花粉 */
+            --case-border: #ff4d6d;
+            --screen-bg: #c1d7cc; /* 墨綠 LCD 風 */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffeef2;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            user-select: none;
+        }
+
+        /* 顏色選擇器 */
+        .color-picker {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .dot {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid #fff;
+            transition: transform 0.2s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .dot:hover { transform: scale(1.1); }
+
+        /* --- 他媽哥池外殼 --- */
+        .egg-shell {
+            width: 320px;
+            height: 450px;
+            background-color: var(--case-color);
+            border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+            border: 10px solid var(--case-border);
+            position: relative;
+            box-shadow: inset -5px -5px 0 rgba(0,0,0,0.1), 0 15px 35px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.4s;
+        }
+
+        /* 顯示屏 */
+        .screen {
+            width: 210px;
+            height: 190px;
+            background-color: var(--screen-bg);
+            border: 7px solid #333;
+            margin-top: 60px;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 狀態列 */
+        .stats {
+            position: absolute;
+            top: 5px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: #1a1a1a;
+            z-index: 10;
+        }
+
+        /* --- 豪華版 CSS 繪製 全身 Hello Kitty --- */
+        #kitty-sprite {
+            position: relative;
+            width: 100px;
+            height: 120px;
+            transition: all 0.3s;
+            transform-origin: bottom center;
+        }
+        .k-head {
+            position: relative;
+            width: 80px;
+            height: 65px;
+            background: white;
+            border: 2px solid #000;
+            border-radius: 50px 50px 45px 45px / 40px 40px 30px 30px;
+            margin: 0 auto;
+            top: 5px;
+        }
+        .k-ear {
+            position: absolute;
+            width: 22px;
+            height: 25px;
+            background: white;
+            border: 2px solid #000;
+            border-radius: 30% 70% 30% 70%;
+        }
+        .k-ear.l { left: 0; transform: rotate(-10deg); top: -8px;}
+        .k-ear.r { right: 0; transform: rotate(80deg); top: -8px;}
+        .k-bow {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #ee2c2c;
+            border: 2px solid #000;
+            border-radius: 50%;
+            top: -2px;
+            right: 8px;
+            z-index: 2;
+        }
+        .k-bow::before, .k-bow::after {
+            content:'';
+            position: absolute;
+            width: 12px; height: 16px;
+            background: #ee2c2c; border: 2px solid #000;
+            border-radius: 50%;
+        }
+        .k-bow::before { left: -10px; top: -1px; transform: rotate(30deg); }
+        .k-bow::after { right: -10px; top: -1px; transform: rotate(-30deg); }
+        
+        .k-eye { width: 6px; height: 9px; background: #000; border-radius: 50%; position: absolute; top: 32px; }
+        .k-eye.l { left: 22px; }
+        .k-eye.r { right: 22px; }
+        .k-nose { width: 9px; height: 7px; background: #ffe135; border: 1px solid #000; border-radius: 50%; position: absolute; top: 43px; left: 35px; }
+        .k-whisker { width: 15px; height: 1.5px; background: #000; position: absolute; border-radius: 1px;}
+        .k-whisker.l1 { top: 35px; left: 3px; transform: rotate(10deg); }
+        .k-whisker.l2 { top: 40px; left: 2px; }
+        .k-whisker.r1 { top: 35px; right: 3px; transform: rotate(-10deg); }
+        .k-whisker.r2 { top: 40px; right: 2px; }
+
+        .k-body {
+            position: absolute;
+            bottom: 5px;
+            left: 20px;
+            width: 60px;
+            height: 50px;
+            background: #4895ef; /* 粉藍裙 */
+            border: 2px solid #000;
+            border-radius: 15px 15px 10px 10px;
+            z-index: -1;
+        }
+        .k-hand { position: absolute; width: 10px; height: 18px; background: white; border: 2px solid #000; border-radius: 5px; top: 10px;}
+        .k-hand.l { left: -10px; transform: rotate(20deg); }
+        .k-hand.r { right: -10px; transform: rotate(-20deg); }
+        .k-foot { position: absolute; width: 15px; height: 10px; background: white; border: 2px solid #000; border-radius: 5px; bottom: -8px;}
+        .k-foot.l { left: 10px; }
+        .k-foot.r { right: 10px; }
+
+        /* --- 道具與動畫 --- */
+        
+        /* 💩 大便 */
+        .poop { position: absolute; bottom: 20px; right: 20px; font-size: 35px; display: none; z-index: 5; }
+        .poop.active { display: block; animation: poop-bounce 0.8s infinite; }
+
+        /* 🍎 食物 (餵食) */
+        .food-item { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 35px; opacity: 0; transition: 0.5s; z-index: 4; }
+        
+        /* 🏀 球 (玩耍) */
+        .toy-item { position: absolute; left: -50px; top: 50%; font-size: 35px; opacity: 0; transition: 0.5s; z-index: 4; }
+
+        /* 🧹 掃把 (清潔) */
+        .broom { position: absolute; bottom: 10px; left: -50px; font-size: 40px; opacity: 0; transition: 0.5s; z-index: 6; }
+
+        /* 按鈕 */
+        .btn-row { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .btn {
+            width: 60px; height: 60px;
+            background-color: #fff;
+            border: 3px solid #ddd;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 13px; font-weight: bold;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 5px #bbb;
+            transition: all 0.1s;
+        }
+        .btn:active { transform: translateY(3px); box-shadow: 0 1px #bbb; }
+        .btn:disabled { background: #eee; color: #aaa; cursor: not-allowed; }
+
+        /* --- Animations --- */
+        @keyframes poop-bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1) translateY(-5px); } }
+        @keyframes kitty-jump { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-30px) scaleX(0.9); } }
+        @keyframes food-fly { 0% { left: 20px; opacity: 0; } 50% { opacity: 1; } 100% { left: 70px; opacity: 0; } }
+        @keyframes ball-bounce { 0% { left: 20px; opacity: 1; transform: rotate(0); } 100% { left: 150px; opacity: 1; transform: rotate(360deg) translateY(0); } }
+        @keyframes broom-sweep { 0% { left: -50px; opacity: 0; } 20% { opacity: 1; } 80% { left: 160px; opacity: 1; } 100% { left: 250px; opacity: 0; } }
+        @keyframes shake { 0% { transform: rotate(0); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+
+        .k-jump { animation: kitty-jump 0.6s infinite; }
+        .f-fly { animation: food-fly 1s forwards; }
+        .b-bounce { animation: ball-bounce 1s ease-out forwards; }
+        .b-sweep { animation: broom-sweep 1s linear forwards; }
+        .k-shake { animation: shake 0.2s infinite; }
+
+    </style>
+</head>
+<body>
+
+    <div class="color-picker">
+        <div class="dot" style="background: #ffb7c5;" onclick="changeColor('#ffb7c5', '#ff4d6d')"></div>
+        <div class="dot" style="background: #a2d2ff;" onclick="changeColor('#a2d2ff', '#4895ef')"></div>
+        <div class="dot" style="background: #fdf0d5;" onclick="changeColor('#fdf0d5', '#f3a712')"></div>
+        <div class="dot" style="background: #c1fba4;" onclick="changeColor('#c1fba4', '#70e000')"></div>
+    </div>
+
+    <div class="egg-shell">
+        <div class="screen">
+            <div class="stats">
+                <span>🍖 <span id="h-val">100</span></span>
+                <span>❤️ <span id="p-val">100</span></span>
+            </div>
+            
+            <div id="apple" class="food-item">🍎</div>
+            <div id="ball" class="toy-item">⚽</div>
+            <div id="broom" class="broom">🧹</div>
+
+            <div id="kitty-sprite">
+                <div class="k-head">
+                    <div class="k-ear l"></div>
+                    <div class="k-ear r"></div>
+                    <div class="k-bow"></div>
+                    <div class="k-eye l"></div>
+                    <div class="k-eye r"></div>
+                    <div class="k-nose"></div>
+                    <div class="k-whisker l1"></div>
+                    <div class="k-whisker l2"></div>
+                    <div class="k-whisker r1"></div>
+                    <div class="k-whisker r2"></div>
+                </div>
+                <div class="k-body">
+                    <div class="k-hand l"></div>
+                    <div class="k-hand r"></div>
+                    <div class="k-foot l"></div>
+                    <div class="k-foot r"></div>
+                </div>
+            </div>
+
+            <div class="poop" id="poop">💩</div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" id="feed-btn" onclick="feed()">餵食</button>
+            <button class="btn" id="play-btn" onclick="play()">玩耍</button>
+            <button class="btn" id="clean-btn" onclick="cleanPoop()">清潔</button>
+        </div>
+    </div>
+
+    <script>
+        let hunger = 100;
+        let happy = 100;
+        let hasPoop = false;
+        let isBusy = false;
+
+        const kitty = document.getElementById('kitty-sprite');
+        const feedBtn = document.getElementById('feed-btn');
+        const playBtn = document.getElementById('play-btn');
+        const cleanBtn = document.getElementById('clean-btn');
+
+        function changeColor(bg, border) {
+            document.documentElement.style.setProperty('--case-color', bg);
+            document.documentElement.style.setProperty('--case-border', border);
+        }
+
+        function setBtns(disabled) {
+            isBusy = disabled;
+            feedBtn.disabled = disabled;
+            playBtn.disabled = disabled;
+            cleanBtn.disabled = (disabled || !hasPoop);
+        }
+
+        // --- 核心動作邏輯 ---
+
+        // 1. 餵食动画 (🍎 飛過去)
+        function feed() {
+            if (isBusy || hasPoop) return;
+            if (hunger >= 100) return alert("Kitty 好飽啦！");
+            
+            setBtns(true);
+            const apple = document.getElementById('apple');
+            
+            // 蘋果飛到 Kitty 嘴邊，Kitty 震動
+            apple.classList.add('f-fly');
+            kitty.classList.add('k-shake');
+
+            setTimeout(() => {
+                apple.classList.remove('f-fly');
+                kitty.classList.remove('k-shake');
+                hunger = Math.min(100, hunger + 30);
+                updateStats();
+                setBtns(false);
+            }, 1000);
+        }
+
+        // 2. 玩耍動畫 (🏀 滾過去，Kitty 跳)
+        function play() {
+            if (isBusy || hasPoop) return;
+            
+            setBtns(true);
+            const ball = document.getElementById('ball');
+            
+            // 球滾過去，Kitty 同步跳躍
+            ball.classList.add('b-bounce');
+            kitty.classList.add('k-jump');
+
+            setTimeout(() => {
+                ball.classList.remove('b-bounce');
+                kitty.classList.remove('k-jump');
+                happy = Math.min(100, happy + 25);
+                updateStats();
+                setBtns(false);
+            }, 1200);
+        }
+
+        // 3. 清潔大便動畫 (🧹 掃走 💩)
+        function cleanPoop() {
+            if (isBusy || !hasPoop) return;
+            
+            setBtns(true);
+            const broom = document.getElementById('broom');
+            const poop = document.getElementById('poop');
+            
+            // 掃把從左到右掃，💩 跟隨移出
+            broom.classList.add('b-sweep');
+            poop.style.transition = "left 1s linear";
+            poop.style.left = "250px"; // 💩 滑走
+
+            setTimeout(() => {
+                broom.classList.remove('b-sweep');
+                hasPoop = false;
+                poop.classList.remove('active');
+                poop.style.transition = "none";
+                poop.style.left = "auto"; // 重置 💩 位置
+                happy = Math.min(100, happy + 15);
+                updateStats();
+                setBtns(false);
+            }, 1000);
+        }
+
+        // 隨機消耗
+        setInterval(() => {
+            if (isBusy) return;
+            hunger = Math.max(0, hunger - 4);
+            happy = Math.max(0, happy - 3);
+            
+            // 隨機屙屎
+            if (hunger > 60 && Math.random() < 0.2 && !hasPoop) {
+                hasPoop = true;
+                document.getElementById('poop').classList.add('active');
+                happy = Math.max(0, happy - 20); // 屙咗屎心情會變差
+            }
+            updateStats();
+        }, 5000);
+
+        function updateStats() {
+            document.getElementById('h-val').innerText = hunger;
+            document.getElementById('p-val').innerText = happy;
+            
+            // 狀態反應：唔開心或有屎會變灰
+            if (hasPoop || hunger < 25 || happy < 25) {
+                kitty.style.filter = "grayscale(1) sepia(0.2) opacity(0.8)";
+            } else {
+                kitty.style.filter = "none";
+            }
+            // 更新清潔按鈕狀態
+            cleanBtn.disabled = !hasPoop || isBusy;
+        }
+
+        updateStats();
+    </script>
+</body>
+</html>
